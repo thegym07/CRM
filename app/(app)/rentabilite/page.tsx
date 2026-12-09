@@ -11,7 +11,9 @@ export const dynamic = 'force-dynamic'
 // ── Paramètres économiques (à ajuster ici si ça change) ──
 const PUB_PAR_JOUR = 10       // dépense publicitaire quotidienne (€)
 const SALAIRE_MENSUEL = 150   // salaire fixe de la commerciale (€/mois)
-const DEBUT_ACTIVITE = '2026-08' // début du calcul (lancement des pubs)
+// Début du calcul : septembre 2026 = lancement des pubs et de la commerciale
+// (août : 2,60 € de pub et aucun rapport, il ne doit pas compter 460 € de dépenses)
+const DEBUT_ACTIVITE = '2026-09'
 
 // Formules vendues : prix unique ou mensualité récurrente sur une durée
 const OFFRES: Record<string, { label: string; prix: number; duree: number }> = {
@@ -73,11 +75,14 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
   // ── Revenus par mois (mensualités récurrentes étalées sur la durée) ──
   // + détail nominatif de ce qui compose chaque mois (pour l'historique dépliable)
   const revenus = new Map<string, number>()
+  // Valeur totale des contrats signés dans le mois (un annuel compte 456 €, pas 38 €)
+  const signe = new Map<string, number>()
   const detailMois = new Map<string, { nom: string; label: string; montant: number; leadId: string }[]>()
   for (const v of ventes) {
     const offre = v.offre_souscrite ? OFFRES[v.offre_souscrite] : undefined
     if (!offre) continue
     let mois = cleMois(dateVente(v))
+    signe.set(mois, (signe.get(mois) ?? 0) + offre.prix * offre.duree)
     for (let i = 0; i < offre.duree; i++) {
       if (mois <= moisCourant) {
         revenus.set(mois, (revenus.get(mois) ?? 0) + offre.prix)
@@ -132,6 +137,8 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
   const depM = depensesDe(moisSel)
   const totalDepM = depM.pub + depM.salaire + depM.com + depM.coachings
   const resultatM = revM - totalDepM
+  const signeM = signe.get(moisSel) ?? 0
+  const resultatSigneM = signeM - totalDepM
   const tauxM = tauxDe(moisSel)
 
   return (
@@ -193,7 +200,7 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
           <p className="text-sm text-gray-500 pb-1.5">{resultatM >= 0 ? 'On gagne de l’argent 🎉' : estCourant ? 'On en perd pour l’instant' : 'Mois dans le rouge'}</p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm max-w-md">
-          <span className="text-gray-500">Revenus (ventes + mensualités)</span>
+          <span className="text-gray-500">Encaissé (ventes + mensualités)</span>
           <span className="font-semibold text-gray-900 text-right">{euros(revM)}</span>
           <span className="text-gray-500">Pub ({PUB_PAR_JOUR} € × {joursSel} j)</span>
           <span className="font-semibold text-gray-900 text-right">−{euros(depM.pub)}</span>
@@ -203,6 +210,22 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
           <span className="font-semibold text-gray-900 text-right">−{euros(depM.com)}</span>
           <span className="text-gray-500">Coachings ({depM.nbCoachings} × {COMMISSION_COACHING} €)</span>
           <span className="font-semibold text-gray-900 text-right">−{euros(depM.coachings)}</span>
+        </div>
+        <div className="mt-4 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm">
+          <p className="text-gray-600">
+            Ventes signées {estCourant ? 'ce mois' : 'ce mois-là'}, valeur totale des contrats :{' '}
+            <span className="font-semibold text-gray-900">{euros(signeM)}</span>
+          </p>
+          <p className="text-gray-600 mt-0.5">
+            Résultat si on compte ces contrats en entier :{' '}
+            <span className={`font-bold ${resultatSigneM >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+              {resultatSigneM >= 0 ? '+' : ''}{euros(resultatSigneM)}
+            </span>
+          </p>
+          <p className="text-[11px] text-gray-400 mt-1">
+            Le grand chiffre ne compte que l’argent encaissé ce mois (un abonnement d’un an = 38 €/mois). Celui-ci compte
+            tout ce qui a été vendu (l’annuel = 456 €, encaissé sur 12 mois). Les rachats de carnets ne sont comptés dans aucun des deux.
+          </p>
         </div>
       </div>
 
@@ -227,7 +250,8 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
               <th className="text-left px-4 py-2.5 label-condensed">Mois</th>
-              <th className="text-right px-4 py-2.5 label-condensed">Revenus</th>
+              <th className="text-right px-4 py-2.5 label-condensed">Encaissé</th>
+              <th className="text-right px-4 py-2.5 label-condensed">Signé</th>
               <th className="text-right px-4 py-2.5 label-condensed">Dépenses</th>
               <th className="text-right px-4 py-2.5 label-condensed">Résultat</th>
               <th className="text-right px-4 py-2.5 label-condensed">Présence</th>
@@ -266,6 +290,7 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
                     )}
                   </td>
                   <td className="px-4 py-3 text-right text-gray-900">{euros(rev)}</td>
+                  <td className="px-4 py-3 text-right text-gray-500">{euros(signe.get(key) ?? 0)}</td>
                   <td className="px-4 py-3 text-right text-gray-700">−{euros(totalDep)}</td>
                   <td className={`px-4 py-3 text-right font-bold ${res >= 0 ? 'text-green-600' : 'text-red-500'}`}>
                     {res >= 0 ? '+' : ''}{euros(res)}
@@ -280,7 +305,8 @@ export default async function RentabilitePage({ searchParams }: { searchParams: 
       </div>
 
       <p className="text-xs text-gray-400 mt-3">
-        Les abonnements 3/6/12 mois comptent leur mensualité chaque mois pendant la durée de l'engagement.
+        Encaissé : les abonnements 3/6/12 mois comptent leur mensualité chaque mois pendant la durée de l'engagement.
+        Signé : valeur totale des contrats vendus dans le mois. Le résultat du tableau est calculé sur l’encaissé.
         Les dépenses du mois en cours courent jusqu'à aujourd'hui. Commissions et coachings : ceux de la période de paie qui se termine le 25 de ce mois
         (du 26 du mois précédent au 25 ; mois civil jusqu'en octobre 2026, du 01 au 25 pour novembre 2026).
         Ceux du 26 au 31 comptent donc dans le mois suivant.
