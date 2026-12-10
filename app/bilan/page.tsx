@@ -463,7 +463,7 @@ const TRACKS: Record<Track, { emoji: string; name: string; text: string }> = {
   muscu: { emoji: '🏋️', name: 'L’espace musculation', text: 'Machines et poids libres, à votre rythme.' },
 }
 
-type Coordonnees = { first_name: string; last_name: string; phone: string }
+type Coordonnees = { first_name: string; last_name: string; phone: string; email: string }
 
 function Result({
   firstName,
@@ -494,7 +494,7 @@ function Result({
   // Les horaires d'ouverture ne sont dits qu'une fois : dans le levier « temps » s'il est là, sinon dans le plan.
   const horaires = !result.secondaries.concat(result.profile).includes('temps')
   // Coordonnées partagées par les deux formulaires d'essai (haut et bas de page).
-  const [coord, setCoord] = useState<Coordonnees>({ first_name: name, last_name: '', phone })
+  const [coord, setCoord] = useState<Coordonnees>({ first_name: name, last_name: '', phone, email: '' })
   const essai = { coord, setCoord, leadId, answers, source, applied, onApplied }
 
   return (
@@ -667,7 +667,7 @@ function MemberCard() {
   )
 }
 
-/** Séance d'essai offerte : 3 champs (prénom et téléphone déjà remplis), un bouton. */
+/** Séance d'essai offerte : prénom, nom, téléphone (prénom et téléphone déjà remplis), e-mail facultatif, un bouton. */
 function Essai({
   coord,
   setCoord,
@@ -695,6 +695,7 @@ function Essai({
     setError(null)
     if (!coord.first_name.trim() || !coord.last_name.trim()) return setError('Indiquez votre prénom et votre nom.')
     if (coord.phone.replace(/\D/g, '').length < 9) return setError('Indiquez votre numéro de téléphone.')
+    if (coord.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(coord.email.trim())) return setError('Adresse e-mail invalide (ou laissez la case vide).')
     setSending(true)
     try {
       await postBilan({ etape: 'candidature', id: leadId, ...coord, answers, source })
@@ -745,6 +746,16 @@ function Essai({
           inputMode="tel"
           type="tel"
           placeholder="06 12 34 56 78"
+        />
+        <Field
+          label="E-mail"
+          optional
+          value={coord.email}
+          onChange={(v) => setCoord({ ...coord, email: v })}
+          autoComplete="email"
+          inputMode="email"
+          type="email"
+          placeholder="pour recevoir les infos de votre séance"
         />
         {error && <p className="text-sm font-medium text-red-500">{error}</p>}
         <button type="submit" disabled={sending} className={`${primaryBtn} !mt-4 leading-tight`}>

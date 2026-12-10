@@ -54,3 +54,20 @@ export function lireIdBilan(r: string): string | null {
     return null
   }
 }
+
+// Lien public du rappel de RDV (/rdv?r=) : lié au prospect ET à la date du RDV,
+// pour qu'un lien d'un ancien RDV ne confirme pas un RDV déplacé depuis.
+export function signerRdv(id: string, dateRdv: string): string {
+  return `${id}.${signer(`rdv:${id}:${new Date(dateRdv).getTime()}`).slice(0, 22)}`
+}
+
+/** Vérifie le lien d'un rappel de RDV pour la date de RDV actuelle du prospect. */
+export function rdvSigneValide(r: string, id: string, dateRdv: string): boolean {
+  const [rid, sig] = r.split('.')
+  if (rid !== id || !sig) return false
+  try {
+    return egal(sig, signer(`rdv:${id}:${new Date(dateRdv).getTime()}`).slice(0, 22))
+  } catch {
+    return false
+  }
+}

@@ -15,6 +15,7 @@ import { type Lead } from '@/lib/supabase'
 import { AGENDA_ACTIF } from '@/lib/fonctionnalites'
 import { AideFinEssai, ResultatEssai } from '@/components/FinEssai'
 import SourceTag from '@/components/SourceTag'
+import RappelRdv, { type EtatRappel } from '@/components/RappelRdv'
 
 // Plateau muscu sans date : la date se choisit parmi les dispos coachs (si l'agenda est actif)
 function DateCell({ lead }: { lead: Lead }) {
@@ -73,7 +74,7 @@ function ResultCell({ leadId, presence, onDone }: {
   )
 }
 
-export default function ShowUpRow({ lead, faded }: { lead: Lead; faded: boolean }) {
+export default function ShowUpRow({ lead, faded, rappel = null }: { lead: Lead; faded: boolean; rappel?: EtatRappel }) {
   const router = useRouter()
   const [presence, setPresence] = useState(presenceValue(lead.rdv_honore))
 
@@ -110,6 +111,7 @@ export default function ShowUpRow({ lead, faded }: { lead: Lead; faded: boolean 
             <SmsRdv lead={lead} />
           </span>
         ) : <span className="text-gray-300">—</span>}
+        <RappelRdv leadId={lead.id} email={lead.email} etat={rappel} />
       </td>
       <td className="px-4 py-3">
         <DateCell lead={lead} />
@@ -141,7 +143,7 @@ export default function ShowUpRow({ lead, faded }: { lead: Lead; faded: boolean 
   )
 }
 
-export function ShowUpCard({ lead, faded }: { lead: Lead; faded: boolean }) {
+export function ShowUpCard({ lead, faded, rappel = null }: { lead: Lead; faded: boolean; rappel?: EtatRappel }) {
   const router = useRouter()
   const [presence, setPresence] = useState(presenceValue(lead.rdv_honore))
 
@@ -181,6 +183,7 @@ export function ShowUpCard({ lead, faded }: { lead: Lead; faded: boolean }) {
           <span className="ml-auto"><SmsRdv lead={lead} /></span>
         </div>
       )}
+      <RappelRdv leadId={lead.id} email={lead.email} etat={rappel} />
 
       <div className="flex items-center gap-3 flex-wrap">
         <InlineSelect

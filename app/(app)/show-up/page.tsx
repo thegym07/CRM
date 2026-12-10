@@ -12,6 +12,10 @@ import RelanceDone from '@/components/RelanceDone'
 import type { Lead } from '@/lib/supabase'
 import SourceTag from '@/components/SourceTag'
 import { AideFinEssai } from '@/components/FinEssai'
+import { lireSuivis, rappelPossible, suiviDuRdv, type SuivisRappels } from '@/lib/rappelRdv'
+import { emailConfigure } from '@/lib/email'
+import { getReglages } from '@/lib/reglages'
+import type { EtatRappel } from '@/components/RappelRdv'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,6 +36,8 @@ export default async function RdvRelancesPage({ searchParams }: { searchParams: 
   const ongletRelance = params.relance === 'post' ? 'post' : 'rappeler'
 
   let leads = await getLeads()
+  const [suivis, { rappelRdvEmail }] = await Promise.all([lireSuivis(), getReglages()])
+  const rappels = { suivis, actif: rappelRdvEmail.actif && emailConfigure() }
   const today = new Date().toISOString().split('T')[0]
 
   // Recherche par nom ou téléphone (filtre les deux sections)
@@ -53,6 +59,7 @@ export default async function RdvRelancesPage({ searchParams }: { searchParams: 
   const now = Date.now()
   const passes = withDate.filter(l => new Date(l.date_rdv!).getTime() < now)
   const aVenir = withDate.filter(l => new Date(l.date_rdv!).getTime() >= now)
+  const aDecaler = aVenir.filter(l => suiviDuRdv(suivis, l)?.reponse === 'decaler').length
 
   // ── Section Relances : routage auto en deux sous-onglets ──
   // (date_relance sert aussi à la séquence d'appels de l'onglet Prospects : ces fiches-là restent dans Prospects)
@@ -82,6 +89,9 @@ export default async function RdvRelancesPage({ searchParams }: { searchParams: 
               {passes.length > 0 && (
                 <span className="ml-2 text-red-500 font-semibold">⚠ {passes.length} passé{passes.length !== 1 ? 's' : ''} à mettre à jour</span>
               )}
+              {aDecaler > 0 && (
+                <span className="ml-2 text-red-500 font-semibold">↻ {aDecaler} veu{aDecaler !== 1 ? 'lent' : 't'} décaler (mail de rappel) : rappeler</span>
+              )}
             </p>
           </div>
           <Link href="/leads/nouveau" className="btn-primary text-sm">+ Nouveau</Link>
@@ -100,9 +110,9 @@ export default async function RdvRelancesPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <div className="space-y-5">
-            {passes.length > 0 && <BlocRdv titre="⚠ RDV passés — à mettre à jour (présence ? résultat ?)" leads={passes} warn />}
-            {withoutDate.length > 0 && <BlocRdv titre="⚠ Sans date fixée" leads={withoutDate} warn />}
-            {aVenir.length > 0 && <BlocRdv titre="À venir" leads={aVenir} />}
+            {passes.length > 0 && <BlocRdv titre="⚠ RDV passés — à mettre à jour (présence ? résultat ?)" leads={passes} warn rappels={rappels} />}
+            {withoutDate.length > 0 && <BlocRdv titre="⚠ Sans date fixée" leads={withoutDate} warn rappels={rappels} />}
+            {aVenir.length > 0 && <BlocRdv titre="À venir" leads={aVenir} rappels={rappels} />}
           </div>
         )}
       </section>
@@ -184,7 +194,20 @@ export default async function RdvRelancesPage({ searchParams }: { searchParams: 
   )
 }
 
-function BlocRdv({ titre, leads, warn }: { titre: string; leads: Lead[]; warn?: boolean }) {
+type Rappels = { suivis: SuivisRappels; actif: boolean }
+
+/** État du mail de rappel de la veille pour la ligne RDV (jamais « prévu » si aucun mail ne partira). */
+function infoRappel(rappels: Rappels, lead: Lead): EtatRappel {
+  const s = suiviDuRdv(rappels.suivis, lead)
+  if (s?.reponse === 'ok') return 'confirme'
+  if (s?.reponse === 'decaler') return 'decaler'
+  if (!rappels.actif || !lead.date_rdv || new Date(lead.date_rdv).getTime() < Date.now()) return null
+  if (s?.envoye) return 'parti'
+  if (s) return 'echec' // réservé mais pas parti (erreur Gmail ou passage interrompu)
+  return rappelPossible(lead.date_rdv)
+}
+
+function BlocRdv({ titre, leads, warn, rappels }: { titre: string; leads: Lead[]; warn?: boolean; rappels: Rappels }) {
   return (
     <div>
       <h3 className={`text-xs font-semibold uppercase tracking-widest mb-2 ${warn ? 'text-yellow-600' : 'text-gray-500'}`}>
@@ -206,14 +229,14 @@ function BlocRdv({ titre, leads, warn }: { titre: string; leads: Lead[]; warn?: 
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {leads.map(lead => <ShowUpRow key={lead.id} lead={lead} faded={false} />)}
+            {leads.map(lead => <ShowUpRow key={lead.id} lead={lead} faded={false} rappel={infoRappel(rappels, lead)} />)}
           </tbody>
         </table>
       </div>
 
       {/* Mobile */}
       <div className="md:hidden space-y-2">
-        {leads.map(lead => <ShowUpCard key={lead.id} lead={lead} faded={false} />)}
+        {leads.map(lead => <ShowUpCard key={lead.id} lead={lead} faded={false} rappel={infoRappel(rappels, lead)} />)}
       </div>
     </div>
   )

@@ -15,6 +15,9 @@ export function proxy(request: NextRequest) {
     pathname === '/bilan' ||
     pathname.startsWith('/bilan/') ||
     pathname.startsWith('/api/bilan') ||
+    // Réponse au mail de rappel de la séance d'essai (lien signé)
+    pathname === '/rdv' ||
+    pathname.startsWith('/api/rdv') ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/leads/meta') ||
     pathname.startsWith('/api/inscription') ||

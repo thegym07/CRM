@@ -6,7 +6,7 @@ export async function GET() {
   return NextResponse.json(await getReglages())
 }
 
-// PUT { emailProspects: {actif, email} } ou { emailCoachRdv: {actif} }
+// PUT { emailProspects: {actif, email} }, { emailCoachRdv: {actif} } ou { rappelRdvEmail: {actif} }
 export async function PUT(request: NextRequest) {
   const data = await request.json().catch(() => ({}))
 
@@ -23,6 +23,12 @@ export async function PUT(request: NextRequest) {
 
   if (data.emailCoachRdv) {
     if (!(await setReglage('emailCoachRdv', { actif: !!data.emailCoachRdv.actif }))) {
+      return NextResponse.json({ error: 'Enregistrement impossible' }, { status: 500 })
+    }
+  }
+
+  if (data.rappelRdvEmail) {
+    if (!(await setReglage('rappelRdvEmail', { actif: !!data.rappelRdvEmail.actif }))) {
       return NextResponse.json({ error: 'Enregistrement impossible' }, { status: 500 })
     }
   }

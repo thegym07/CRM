@@ -4,13 +4,14 @@ import { notifierCandidature, notifierNouveauProspect } from '@/lib/notification
 import { bilanResume, blockersOf, sanitizeAnswers, type BilanFiche } from '@/lib/bilan'
 import type { Lead } from '@/lib/supabase'
 import { lireIdBilan, sessionValide, signerIdBilan, SESSION_COOKIE } from '@/lib/session'
+import { emailValide } from '@/lib/email'
 
 // =============================================================================
 // Bilan Forme — API PUBLIQUE (page /bilan, sans connexion).
 //  POST { etape: 'bilan' }        : réponses + prénom + téléphone → prospect
 //        « Nouveau prospect » source « Bilan Forme » (anti-doublon par
 //        téléphone : la fiche existante est mise à jour) ; renvoie son id ;
-//  POST { etape: 'candidature' }  : prénom, nom, téléphone → fiche
+//  POST { etape: 'candidature' }  : prénom, nom, téléphone, e-mail facultatif → fiche
 //        complétée + e-mail « veut sa séance d'essai » à la commerciale ;
 //  GET ?id= : réponses d'un bilan pour réafficher le résultat. Lien public
 //        signé (id.signature, renvoyé par le POST) ; id seul accepté uniquement
@@ -110,6 +111,9 @@ async function candidature(body: Record<string, unknown>) {
   const prenom = capitalize(clean(body.first_name, 60))
   const nom = capitalize(clean(body.last_name, 60))
   const telephone = normaliserTel(clean(body.phone, 30))
+  // E-mail facultatif : sert au rappel la veille de la séance d'essai (lib/rappelRdv.ts)
+  const emailBrut = clean(body.email, 120).toLowerCase()
+  const email = emailValide(emailBrut) ? emailBrut : null
 
   if (!prenom || !nom) return NextResponse.json({ error: 'Indiquez votre prénom et votre nom.' }, { status: 400 })
   if (!telephone) return NextResponse.json({ error: 'Numéro de téléphone invalide.' }, { status: 400 })
@@ -131,6 +135,18 @@ async function candidature(body: Record<string, unknown>) {
   if (lead.statut !== 'Vendu') {
     patch.nom = `${prenom} ${nom}`
     if (telephone !== lead.telephone && !(await findLeadByPhoneOrEmail(telephone, null))) patch.telephone = telephone
+  }
+  // E-mail venu de la page publique : écrit seulement sur une fiche créée par ce bilan il y a moins de 2 h
+  // et sans RDV (sinon quelqu'un qui connaît le numéro d'un prospect pourrait recevoir son rappel).
+  // Autrement, il est seulement noté « à vérifier » pour la commerciale.
+  if (email && email !== lead.email) {
+    const ficheNeuve = lead.source === 'Bilan Forme' && Date.now() - new Date(lead.created_at).getTime() < 2 * 3600000
+      && !lead.email && lead.statut !== 'RDV pris' && lead.statut !== 'Vendu'
+    if (ficheNeuve) patch.email = email
+    else {
+      const ligne = `E-mail donné au Bilan Forme (à vérifier au téléphone avant de l'enregistrer) : ${email}`
+      if (!(lead.notes ?? '').includes(ligne)) patch.notes = lead.notes ? `${lead.notes}\n${ligne}` : ligne
+    }
   }
   redemande(lead, patch)
   const maj = await updateLead(id, patch)

@@ -2,7 +2,7 @@ import { getReglages } from '@/lib/reglages'
 import { getCoaches } from '@/lib/agenda'
 import { AGENDA_ACTIF } from '@/lib/fonctionnalites'
 import { emailConfigure } from '@/lib/email'
-import { EmailProspects, EmailCoachs, AjouterContact } from './ReglagesClient'
+import { EmailProspects, EmailCoachs, AjouterContact, RappelRdvEmail } from './ReglagesClient'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +26,7 @@ export default async function ReglagesPage() {
         </div>
       )}
 
+      <RappelRdvEmail initial={reglages.rappelRdvEmail} />
       <EmailProspects initial={reglages.emailProspects} />
       {AGENDA_ACTIF && (
         <EmailCoachs

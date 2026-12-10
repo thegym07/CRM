@@ -227,3 +227,37 @@ export function AjouterContact({ adresse }: { adresse: string }) {
     </div>
   )
 }
+
+// ── E-mail de rappel au prospect la veille de sa séance d'essai ──
+export function RappelRdvEmail({ initial }: { initial: { actif: boolean } }) {
+  const [actif, setActif] = useState(initial.actif)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  async function basculer(v: boolean) {
+    setActif(v)
+    const res = await sauver({ rappelRdvEmail: { actif: v } })
+    if (!res.ok) { setActif(!v); setMsg(res.erreur ?? 'Erreur'); return }
+    setMsg(v ? '✓ Activé' : 'Désactivé')
+  }
+
+  return (
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="font-semibold text-gray-900">⏰ Rappel par e-mail la veille de la séance d’essai</p>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Chaque soir entre 18h et 20h, les prospects qui ont leur séance le lendemain reçoivent un rappel (jour, heure, adresse)
+            avec deux boutons : « Je confirme » ou « Je dois décaler ». La réponse s’affiche sur la ligne du RDV.
+            Les SMS restent à faire comme d’habitude (un RDV calé après 18h pour le lendemain ne reçoit pas de mail).
+          </p>
+          <p className="text-sm text-gray-500 mt-2">
+            👉 Il faut l’e-mail du prospect : demande-le en calant l’essai (« je vous envoie un petit rappel la veille »)
+            et note-le avec « ＋ e-mail pour le rappel » dans l’onglet RDV.
+          </p>
+        </div>
+        <Interrupteur actif={actif} onChange={basculer} />
+      </div>
+      {msg && <p className="text-xs text-gray-500">{msg}</p>}
+    </div>
+  )
+}
