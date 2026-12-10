@@ -255,6 +255,8 @@ function Bilan() {
   }, [autoSend, step])
 
   if (step === 'intro') {
+    // Visiteur venu d'un bouton « Séance d'essai offerte » du site : on lui parle de sa séance, pas de perte de poids
+    const depuisSite = !!source?.startsWith('site')
     return (
       <Shell>
         <div className="space-y-7 pt-2">
@@ -262,15 +264,22 @@ function Bilan() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/bilan/logo.png" alt="THE GYM" className="mx-auto h-24 w-24 rounded-full shadow-md" />
             <p className="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#F5C800]">
-              🎁 Mon Bilan Forme en 2 minutes · offert
+              {depuisSite ? '🎁 Votre séance d’essai offerte' : '🎁 Mon Bilan Forme en 2 minutes · offert'}
             </p>
             <h1 className="text-[42px] leading-[0.95] text-black" style={title}>
-              Perdre du poids, vous remettre en forme, vous muscler&nbsp;?
+              {depuisSite ? <>Préparons votre séance d’essai</> : <>Perdre du poids, vous remettre en forme, vous muscler&nbsp;?</>}
             </h1>
-            <p className="text-[17px] leading-relaxed text-gray-700">
-              En quelques questions, découvrez <span className="font-bold text-black">ce qui vous freine</span> et{' '}
-              <span className="font-bold text-black">ce qu’il faut mettre en place</span> pour y arriver, enfin.
-            </p>
+            {depuisSite ? (
+              <p className="text-[17px] leading-relaxed text-gray-700">
+                Quelques questions <span className="font-bold text-black">(2 minutes)</span> pour préparer votre séance avec un coach,
+                puis nous vous rappelons <span className="font-bold text-black">sous 24 à 48 h</span> pour fixer le créneau.
+              </p>
+            ) : (
+              <p className="text-[17px] leading-relaxed text-gray-700">
+                En quelques questions, découvrez <span className="font-bold text-black">ce qui vous freine</span> et{' '}
+                <span className="font-bold text-black">ce qu’il faut mettre en place</span> pour y arriver, enfin.
+              </p>
+            )}
           </div>
           <ul className="space-y-2.5 rounded-2xl border border-gray-200 bg-white p-5 text-[15px] text-gray-700 shadow-sm">
             {[
@@ -287,7 +296,7 @@ function Bilan() {
             ))}
           </ul>
           <button type="button" onClick={() => setStep(0)} className={primaryBtn}>
-            Je fais mon bilan gratuit <Chevron />
+            {depuisSite ? 'Je prépare ma séance' : 'Je fais mon bilan gratuit'} <Chevron />
           </button>
           <p className="-mt-3 text-center text-sm text-gray-400">Que vous débutiez ou non, sans jugement.</p>
         </div>
