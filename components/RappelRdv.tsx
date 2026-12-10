@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 // Ligne RDV : état du mail de rappel envoyé la veille (lib/rappelRdv.ts) + e-mail du prospect,
-// visible et modifiable (la commerciale le demande en calant l'essai au téléphone).
+// visible et modifiable. La commerciale ne le demande pas (décision de Vincent, 10/12) : il vient du Bilan ou des pubs.
 // L'état est calculé côté serveur (onglet RDV) pour ne jamais annoncer un rappel qui ne partira pas.
 export type EtatRappel = 'confirme' | 'decaler' | 'parti' | 'echec' | 'prevu' | 'trop_tard' | null
 
@@ -62,7 +62,7 @@ export default function RappelRdv({ leadId, email, etat }: { leadId: string; ema
     if (etat !== 'prevu') return null
     return (
       <button type="button" onClick={() => { setValeur(''); setSaisie(true) }}
-        title="Demandez son e-mail en calant l'essai : il recevra un rappel la veille, avec « je confirme / je décale »"
+        title="Si le prospect donne son e-mail : il recevra un rappel la veille, avec « je confirme / je décale »"
         className="mt-1 block text-[11px] font-semibold text-[#b38f00] hover:underline">
         ＋ e-mail pour le rappel
       </button>

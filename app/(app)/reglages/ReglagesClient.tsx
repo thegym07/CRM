@@ -251,8 +251,8 @@ export function RappelRdvEmail({ initial }: { initial: { actif: boolean } }) {
             Les SMS restent à faire comme d’habitude (un RDV calé après 18h pour le lendemain ne reçoit pas de mail).
           </p>
           <p className="text-sm text-gray-500 mt-2">
-            👉 Il faut l’e-mail du prospect : demande-le en calant l’essai (« je vous envoie un petit rappel la veille »)
-            et note-le avec « ＋ e-mail pour le rappel » dans l’onglet RDV.
+            Le rappel part seulement si la fiche a un e-mail (donné au Bilan Forme ou par le formulaire des pubs).
+            La commerciale n’a rien à demander.
           </p>
         </div>
         <Interrupteur actif={actif} onChange={basculer} />
