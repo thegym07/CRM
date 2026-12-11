@@ -28,9 +28,9 @@ export const SMS = {
   relance: (p: string) =>
     `Bonjour ${p}, votre séance d'essai offerte à THE GYM vous attend toujours. Dites-moi simplement le jour et l'heure qui vous arrangent, je vous réserve le créneau. ${SIGNATURE}`,
   confirmation: (p: string, dateRdv: string) =>
-    `Bonjour ${p}, c'est noté pour votre séance d'essai offerte à THE GYM le ${quand(dateRdv)}. Adresse : 565 route des Vernades, Rosières. Prévoyez une tenue de sport et une bouteille d'eau. À très vite ! ${SIGNATURE}`,
+    `Bonjour ${p}, c'est noté pour votre séance d'essai offerte à THE GYM le ${quand(dateRdv)}. Adresse : 565 route des Vernades, Rosières. Prévoyez une tenue de sport, une bouteille d'eau et une serviette (obligatoire). Parking sur place. À très vite ! ${SIGNATURE}`,
   rappel: (p: string, dateRdv: string, jour: "aujourd'hui" | 'demain') =>
-    `Bonjour ${p}, petit rappel : votre séance d'essai à THE GYM, c'est ${jour} à ${heure(dateRdv)}. Un empêchement ? Répondez simplement à ce message. ${SIGNATURE}`,
+    `Bonjour ${p}, petit rappel : votre séance d'essai à THE GYM, c'est ${jour} à ${heure(dateRdv)}. Pensez à votre serviette. Un empêchement ? Répondez simplement à ce message. ${SIGNATURE}`,
   apresSeance: (p: string) =>
     `Bonjour ${p}, merci pour votre venue à THE GYM ! Comment s'est passée votre séance ? Si vous souhaitez continuer, je vous prépare la formule la plus adaptée à votre rythme. ${SIGNATURE}`,
   absent: (p: string) =>

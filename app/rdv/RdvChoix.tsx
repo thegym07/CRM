@@ -34,7 +34,7 @@ export default function RdvChoix({ r, deja }: { r: string; deja: Choix | null })
     return (
       <div className="mt-6 rounded-xl bg-green-50 p-4 text-[15px] leading-relaxed text-green-900">
         <p className="font-bold">✅ C’est confirmé, merci !</p>
-        <p className="mt-1">Prévoyez une tenue de sport et une bouteille d’eau. À très vite !</p>
+        <p className="mt-1">Prévoyez une tenue de sport, une bouteille d’eau et une serviette (obligatoire). Parking sur place, vestiaires avec douches. À très vite !</p>
         <button type="button" onClick={() => repondre('decaler')} disabled={envoi} className="mt-3 text-sm text-gray-500 underline">
           Finalement, je dois décaler
         </button>
