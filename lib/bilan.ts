@@ -200,7 +200,7 @@ function joinFr(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`
 }
 
-// --- Planning (thegym07.fr, relevé le 22/10/2026) ----------------------------
+// --- Planning (thegym07.fr, version janvier 2027, mise à jour le 17/12/2026) ----------------------------
 
 type Jour = 'Lundi' | 'Mardi' | 'Mercredi' | 'Jeudi' | 'Vendredi' | 'Samedi'
 export interface Cours { jour: Jour; heure: string; nom: string; espace: 'Fitness' | 'Training' }
@@ -211,12 +211,11 @@ const T = (jour: Jour, heure: string, nom: string): Cours => ({ jour, heure, nom
 export const PLANNING: Cours[] = [
   F('Lundi', '9h15', 'Tabata'), F('Mardi', '9h15', 'Body Barre'), F('Mercredi', '9h15', 'Tabata'),
   F('Jeudi', '9h15', 'CAF'), F('Vendredi', '9h15', 'Body Tonic'), F('Samedi', '9h15', 'CAF'),
-  F('Lundi', '10h15', 'Stretching & mobilité'), F('Mardi', '10h15', 'Slow Yoga'), F('Mercredi', '10h15', 'Pilates'),
-  F('Jeudi', '10h15', 'Hatha Yoga'), F('Vendredi', '10h15', 'Pilates'), F('Samedi', '10h15', 'Pilates'),
+  F('Lundi', '10h15', 'Stretching & mobilité'), F('Mardi', '10h15', 'Swissball Pilates'), F('Mercredi', '10h15', 'Pilates'),
+  F('Jeudi', '10h15', 'Stretching'), F('Vendredi', '10h15', 'Pilates'), F('Samedi', '10h15', 'Pilates'),
   F('Lundi', '17h30', 'CAF'), F('Mardi', '17h30', 'Mix Training'), F('Mercredi', '17h30', 'Burn calories'),
   F('Jeudi', '17h30', 'Tabata'),
-  F('Lundi', '18h30', 'Body Barre'), F('Mardi', '18h30', 'Cardio Dance'), F('Jeudi', '18h30', '100% abdos'),
-  F('Vendredi', '18h30', 'Swissball renfo'),
+  F('Lundi', '18h30', 'Body Barre'), F('Mardi', '18h30', 'Cardio Dance'), F('Jeudi', '18h30', 'Abdos-Dos'),
   F('Lundi', '19h30', 'Yoga Flow'), F('Mardi', '19h30', 'Stretching'), F('Jeudi', '19h30', 'Pilates'),
   T('Mardi', '17h30', 'TRX / WOD'), T('Vendredi', '17h30', 'Cross-training'),
   T('Mardi', '18h30', 'Biking'), T('Mercredi', '18h30', 'Cross-training'), T('Jeudi', '18h30', 'Biking'),
@@ -231,15 +230,13 @@ const COURS_DESC: Record<string, string> = {
   'Body Tonic': 'renforcement + cardio, tout le corps',
   'Stretching & mobilité': 'souplesse et mobilité des articulations',
   Stretching: 'souplesse, moins de tensions',
-  'Slow Yoga': 'force et souplesse, en douceur',
   Pilates: 'muscles profonds, posture, dos',
-  'Hatha Yoga': 'postures et respiration',
+  'Swissball Pilates': 'pilates sur ballon, gainage et équilibre',
   'Yoga Flow': 'enchaînements fluides, force et souplesse',
   'Mix Training': 'cardio et renforcement mélangés',
   'Burn calories': 'cardio + renfo pour un maximum de dépense',
   'Cardio Dance': 'chorégraphies cardio, on se défoule',
-  '100% abdos': '30 minutes pour la sangle abdominale',
-  'Swissball renfo': 'équilibre, gainage, muscles profonds',
+  'Abdos-Dos': 'renforcement des abdos et du dos',
   'TRX / WOD': 'sangles de suspension, entraînement fonctionnel',
   'TRX / Renfo': 'sangles de suspension, renforcement',
   'Cross-training': 'cardio, fonctionnel et musculation mélangés',
@@ -392,7 +389,7 @@ function timelineOf(a: Answers): string | null {
 const INTENSES = new Set(['Tabata', 'Cross-training', 'TRX / WOD'])
 
 /** Cours conseillés selon l'objectif, le niveau et le corps (noms du planning). */
-const DOUX = ['Pilates', 'Swissball renfo', 'Stretching & mobilité', 'Slow Yoga', 'Stretching', 'Hatha Yoga', 'Yoga Flow']
+const DOUX = ['Pilates', 'Swissball Pilates', 'Stretching & mobilité', 'Stretching', 'Yoga Flow']
 
 function coursConseilles(a: Answers, track: Track, detected: ProfileId[]): string[] {
   if (track === 'doux') return DOUX
@@ -411,8 +408,8 @@ function coursConseilles(a: Answers, track: Track, detected: ProfileId[]): strin
       break
     case 'muscle':
       list = debutant
-        ? ['Body Barre', 'CAF', 'TRX / Renfo', 'Body Tonic', '100% abdos']
-        : ['Body Barre', 'Cross-training', 'TRX / WOD', 'TRX / Renfo', 'CAF', '100% abdos']
+        ? ['Body Barre', 'CAF', 'TRX / Renfo', 'Body Tonic', 'Abdos-Dos']
+        : ['Body Barre', 'Cross-training', 'TRX / WOD', 'TRX / Renfo', 'CAF', 'Abdos-Dos']
       break
     case 'mieux':
       list = ['Body Tonic', 'Mix Training', 'CAF']
