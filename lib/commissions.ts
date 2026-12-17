@@ -24,26 +24,27 @@ export async function getCommissions(): Promise<Commission[]> {
   return (data ?? []) as Commission[]
 }
 
-const jourFr = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })
-
 /**
- * Crée la commission du lead si elle n'existe pas déjà pour CE RDV
- * (déduplication par prospect + jour du RDV : un 2e RDV honoré un autre
- * jour crée bien une nouvelle commission).
+ * Crée la commission du prospect s'il n'en a encore aucune.
+ * Une seule commission par prospect, pour toujours : un RDV repris, une séance
+ * redemandée par la pub ou une présence recochée ne compte jamais une 2e fois.
  */
 export async function ensureCommission(lead: Lead): Promise<void> {
   const dateRdv = lead.date_rdv ?? new Date().toISOString()
-  const { data, error } = await supabase.from(TABLE).select('id,date_rdv').eq('lead_id', lead.id)
+  const { data, error } = await supabase.from(TABLE).select('id').eq('lead_id', lead.id).limit(1)
   if (error) { console.error('ensureCommission (lecture):', error.message); return }
-  if ((data ?? []).some(c => jourFr(c.date_rdv) === jourFr(dateRdv))) return
+  if ((data ?? []).length > 0) return
   const { error: insErr } = await supabase.from(TABLE).insert({
     lead_id: lead.id,
     nom: lead.nom,
     date_rdv: dateRdv,
     montant: 10,
   })
-  if (insErr) console.error('ensureCommission (insert):', insErr.message)
+  if (insErr) { console.error('ensureCommission (insert):', insErr.message); return }
+  // Deux clics « présent » quasi simultanés : on ne garde que la plus ancienne
+  const { data: toutes } = await supabase.from(TABLE).select('id').eq('lead_id', lead.id).order('created_at', { ascending: true })
+  const enTrop = (toutes ?? []).slice(1).map(c => c.id)
+  if (enTrop.length) await supabase.from(TABLE).delete().in('id', enTrop)
 }
 
 /** Suppression manuelle (croix ✕ de l'onglet Commission). */

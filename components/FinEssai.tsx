@@ -8,7 +8,7 @@ import { FORMULES, PREFIXE_PERTE } from '@/lib/supabase'
 // les associés ne l'ont pas validée.
 
 // Formules dans l'ordre où on les propose : l'annuel d'abord, le carnet en dernier
-const ORDRE = ['Abonnement 1 an', 'Abonnement 6 mois', 'Abonnement 3 mois', 'Abonnement 1 mois', 'Carnet 10 entrées', 'Carnet 20 entrées']
+const ORDRE = ['Abonnement 1 an', 'Abonnement 6 mois', 'Abonnement 3 mois', 'Abonnement 1 mois', 'Carnet 10 entrées', 'Carnet 20 entrées', 'Abonnement 2 semaines', 'Abonnement 1 semaine']
 export const FORMULES_FIN_ESSAI = [...FORMULES].sort((a, b) => ORDRE.indexOf(a.value) - ORDRE.indexOf(b.value))
 
 const ETAPES: { titre: string; texte: string }[] = [

@@ -30,7 +30,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const lead = await updateLead(id, data)
   if (!lead) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
 
-  // Commission figée : présence passée à « Oui » => création (une par RDV).
+  // Commission figée : présence passée à « Oui » => création (une seule par prospect, RDV repris compris).
   // Jamais de suppression automatique — seule la croix ✕ de l'onglet
   // Commission Bonus retire une commission (règle métier).
   if (data.rdv_honore === true) await ensureCommission(lead)
